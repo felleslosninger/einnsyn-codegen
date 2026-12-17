@@ -23,6 +23,7 @@ export function getFlattenedModel(model: Model): Model {
 		derivedModels: [],
 		sourceModels: [],
 		decorators: model.decorators ?? [],
+		expression: false,
 		isFinished: true,
 		namespace: model.namespace,
 		properties: createRekeyableMap(modelProperties.map((p) => [p.name, p])),

@@ -151,6 +151,7 @@ export function createParameterModel(props: {
 		derivedModels: props.derivedModels ?? [],
 		sourceModels: props.sourceModels ?? [],
 		decorators: props.decorators ?? [],
+		expression: false,
 		isFinished: true,
 		properties: createRekeyableMap(modelProperties.map((p) => [p.name, p])),
 	};
