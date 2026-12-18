@@ -1,0 +1,52 @@
+name: PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build, test and generate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout codegen repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      # The spec repo is public, so no token is needed. This keeps the check
+      # working on Dependabot PRs, which can't read repository secrets.
+      # Checked out inside the codegen repo (as in run-codegen.yml) so the
+      # spec's @typespec/* imports resolve from our node_modules.
+      - name: Checkout API spec
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: felleslosninger/einnsyn-api-spec
+          path: "einnsyn-api-spec"
+          persist-credentials: false
+
+      - name: Install node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test
+        run: npm test
+
+      - name: Generate code from the API spec
+        run: |
+          npx tsp compile ./einnsyn-api-spec/typespec/einnsyn.tsp \
+            --emit "$PWD" \
+            --option "einnsyn-codegen.emitter-output-dir=$RUNNER_TEMP/codegen-output"
+          echo "Generated $(find "$RUNNER_TEMP/codegen-output" -type f | wc -l) files"

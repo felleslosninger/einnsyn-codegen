@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # The @typespec/* packages declare exact peer ranges on each other, so
+      # they must move together. Bumping one alone breaks `npm install`.
+      typespec:
+        applies-to: version-updates
+        patterns:
+          - "@typespec/*"
+      typespec-security:
+        applies-to: security-updates
+        patterns:
+          - "@typespec/*"
