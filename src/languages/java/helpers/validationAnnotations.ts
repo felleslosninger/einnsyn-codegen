@@ -165,6 +165,17 @@ export function getValidationAnnotations(
 		annotations.push(["jakarta.validation.Valid"]);
 	}
 
+	// Cascade validation into nested value objects (for lists, this runs on the
+	// element type and ends up as `List<@Valid X>`). Expandable entities are
+	// handled above. Read-only properties are never part of a request.
+	if (
+		type.kind === "Model" &&
+		!isList(type) &&
+		!isReadonlyProperty(context.program, modelProperty)
+	) {
+		annotations.push(["jakarta.validation.Valid"]);
+	}
+
 	if (isDefaultString(context, modelProperty)) {
 		annotations.push(["no.einnsyn.backend.validation.nossn.NoSSN"]);
 		if (maxLength === undefined && minLength === undefined) {
